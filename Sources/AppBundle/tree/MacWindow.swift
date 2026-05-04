@@ -92,9 +92,12 @@ final class MacWindow: Window {
         let parent = unbindFromParent().parent
         let deadWindowWorkspace = parent.nodeWorkspace
         let focus = focus
-        if let deadWindowWorkspace, deadWindowWorkspace == focus.workspace ||
-            deadWindowWorkspace == prevFocusedWorkspace && prevFocusedWorkspaceDate.distance(to: .now) < 1
-        {
+        // Only re-affirm focus when the destroyed window was on the currently-focused workspace.
+        // The previous logic also triggered for the *previous* workspace within 1s — that caused
+        // the Electron snap-back: spurious AXUIElementDestroyed events from an Electron app
+        // post-workspace-switch (Notion #1325, Gather) made aliveWindowIds transiently incomplete,
+        // garbage-collecting a still-alive window on the just-left workspace and reverting focus.
+        if let deadWindowWorkspace, deadWindowWorkspace == focus.workspace {
             switch parent.cases {
                 case .tilingContainer, .workspace, .macosHiddenAppsWindowsContainer, .macosFullscreenWindowsContainer:
                     let deadWindowFocus = deadWindowWorkspace.toLiveFocus()
