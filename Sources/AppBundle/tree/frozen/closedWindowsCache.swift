@@ -8,6 +8,7 @@ import Common
 /// That's why every time a window dies AeroSpace caches the "entire world" (unless window is already presented in the cache)
 /// so that once the screen is unlocked, AeroSpace could restore windows to where they were
 @MainActor private var closedWindowsCache = FrozenWorld(workspaces: [], monitors: [], windowIds: [])
+@MainActor private var closedWindowsCacheFocusedWorkspace: String? = nil
 
 struct FrozenMonitor: Sendable {
     let topLeftCorner: CGPoint
@@ -48,6 +49,7 @@ struct FrozenWorkspace: Sendable {
         monitors: monitors.map(FrozenMonitor.init),
         windowIds: allWindowIds,
     )
+    closedWindowsCacheFocusedWorkspace = focus.workspace.name
 }
 
 @MainActor func restoreClosedWindowsCacheIfNeeded(newlyDetectedWindow: Window) async throws -> Bool {
@@ -56,12 +58,22 @@ struct FrozenWorkspace: Sendable {
     }
     let monitors = monitors
     let topLeftCornerToMonitor = monitors.grouped { $0.rect.topLeftCorner }
+    // The cache exists for screen-lock recovery (all windows appear destroyed when locked,
+    // then reappear on unlock). Outside that scenario it can fire when an Electron app
+    // (e.g. Gather, Notion) creates/destroys sub-windows post-workspace-switch. We must
+    // still restore window-to-workspace bindings, but if the user has explicitly changed
+    // focus since the cache was captured, the user's choice wins — don't snap their
+    // monitor's activeWorkspace back to the pre-switch state.
+    let userMovedSinceCache = closedWindowsCacheFocusedWorkspace != nil
+        && focus.workspace.name != closedWindowsCacheFocusedWorkspace
 
     for frozenWorkspace in closedWindowsCache.workspaces {
         let workspace = Workspace.get(byName: frozenWorkspace.name)
-        _ = topLeftCornerToMonitor[frozenWorkspace.monitor.topLeftCorner]?
-            .singleOrNil()?
-            .setActiveWorkspace(workspace)
+        if !userMovedSinceCache {
+            _ = topLeftCornerToMonitor[frozenWorkspace.monitor.topLeftCorner]?
+                .singleOrNil()?
+                .setActiveWorkspace(workspace)
+        }
         for frozenWindow in frozenWorkspace.floatingWindows {
             MacWindow.get(byId: frozenWindow.id)?.bindAsFloatingWindow(to: workspace)
         }
@@ -77,10 +89,12 @@ struct FrozenWorkspace: Sendable {
         }
     }
 
-    for monitor in closedWindowsCache.monitors {
-        _ = topLeftCornerToMonitor[monitor.topLeftCorner]?
-            .singleOrNil()?
-            .setActiveWorkspace(Workspace.get(byName: monitor.visibleWorkspace))
+    if !userMovedSinceCache {
+        for monitor in closedWindowsCache.monitors {
+            _ = topLeftCornerToMonitor[monitor.topLeftCorner]?
+                .singleOrNil()?
+                .setActiveWorkspace(Workspace.get(byName: monitor.visibleWorkspace))
+        }
     }
     return true
 }
