@@ -92,6 +92,8 @@
   "Aero.AxIgnored" : "AXChildrenInNavigationOrder, AXChildren, AXRoleDescription",
   "Aero.axWindowId" : "197",
   "Aero.AxUiElementWindowType_isDialogHeuristic" : false,
+
+  "Aero.AxUiElementWindowType_isPipHeuristic" : false,
   "Aero.AxUiElementWindowType" : "window",
   "Aero.treeNodeParent" : "AppBundle.TilingContainer",
   "Aero.windowLevel" : "normalWindow",

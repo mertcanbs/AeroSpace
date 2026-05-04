@@ -76,6 +76,8 @@
   "Aero.AxIgnored" : "AXChildrenInNavigationOrder, AXChildren, AXRoleDescription",
   "Aero.AxUiElementWindowType" : "window",
   "Aero.AxUiElementWindowType_isDialogHeuristic" : false,
+
+  "Aero.AxUiElementWindowType_isPipHeuristic" : false,
   "Aero.AxWritable" : "AXPosition, AXSections, AXMain, AXMinimized, AXSize",
   "Aero.axWindowId" : 1736,
   "Aero.macOS.version" : "Version 15.6.1 (Build 24G90)",

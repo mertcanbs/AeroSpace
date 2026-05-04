@@ -32,6 +32,11 @@ func checkAxDumpsRecursive(_ dir: URL) throws {
             rawJson["Aero.AxUiElementWindowType_isDialogHeuristic"] as? Bool ?? dieT(),
             additionalMsg: "\(file.path()):0:0: AxUiElementWindowType_isDialogHeuristic doesn't match",
         )
+        assertEquals(
+            json.isPipHeuristic(appBundleId, windowLevel),
+            rawJson["Aero.AxUiElementWindowType_isPipHeuristic"] as? Bool ?? dieT(),
+            additionalMsg: "\(file.path()):0:0: AxUiElementWindowType_isPipHeuristic doesn't match",
+        )
     }
 }
 

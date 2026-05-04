@@ -13,6 +13,7 @@ private func validateStillPopups() async throws {
     for node in macosPopupWindowsContainer.children {
         let popup = (node as! MacWindow)
         let windowLevel = getWindowLevel(for: popup.windowId)
+        if !config.managePip, try await popup.isPipHeuristic(windowLevel) { continue }
         if try await popup.isWindowHeuristic(windowLevel) {
             try await popup.relayoutWindow(on: focus.workspace)
             try await tryOnWindowDetected(popup)

@@ -111,6 +111,8 @@
   "Aero.AxIgnored" : "AXChildrenInNavigationOrder, AXChildren, AXRoleDescription",
   "Aero.axWindowId" : 5005,
   "Aero.AxUiElementWindowType_isDialogHeuristic" : false,
+
+  "Aero.AxUiElementWindowType_isPipHeuristic" : false,
   "Aero.AxUiElementWindowType" : "window",
   "Aero.macOS.version" : "Version 15.5 (Build 24F74)",
   "Aero.on-window-detected" : [

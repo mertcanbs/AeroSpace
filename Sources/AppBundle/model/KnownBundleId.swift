@@ -13,7 +13,9 @@ enum KnownBundleId: String, Equatable {
     case iphonesimulator = "com.apple.iphonesimulator"
     case iterm2 = "com.googlecode.iterm2"
     case kitty = "net.kovidgoyal.kitty"
+    case microsoftEdge = "com.microsoft.edgemac"
     case photoBooth = "com.apple.PhotoBooth"
+    case pipAgent = "com.apple.PIPAgent"
     case qutebrowser = "org.qutebrowser.qutebrowser"
     case screenstudio = "com.timpler.screenstudio"
     case slack = "com.tinyspeck.slackmacgap"
@@ -39,5 +41,9 @@ enum KnownBundleId: String, Equatable {
 
     var isVscode: Bool {
         self == .vscode || self == .vscodium
+    }
+
+    var isChromium: Bool {
+        self == .chrome || self == .braveBrowser || self == .microsoftEdge
     }
 }

@@ -45,6 +45,12 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 # Also see: https://nikitabobko.github.io/AeroSpace/goodies#disable-hide-app
 automatically-unhide-macos-hidden-apps = false
 
+# Tile/manage picture-in-picture windows like regular windows.
+# Default is `false` because macOS already floats PiP windows above all spaces;
+# leaving them alone keeps them visually intact across workspace switches.
+# Set to `true` to restore legacy behavior (PiPs treated as regular windows).
+manage-pip = false
+
 # List of workspaces that should stay alive even when they contain no windows,
 # even when they are invisible.
 # This config option is only available since 'config-version = 2'

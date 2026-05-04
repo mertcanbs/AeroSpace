@@ -17,6 +17,35 @@ enum AxUiElementWindowType: String {
 
 // Covered by tests in ./axDumps in the repo root
 extension AxUiElementMock {
+    // Picture-in-Picture window detection. PiP windows in browsers float at
+    // alwaysOnTopWindow level above all macOS Spaces natively; the goal of
+    // `ignore-pip` is to let macOS keep them visible across workspace switches
+    // by ensuring AeroSpace doesn't move them.
+    //
+    // Verified against axDumps/{chrome,brave,microsoft_edge,zen_browser,firefox}_pip.
+    // Bundle-ID-gated because the button fingerprint of a chromium PiP is
+    // indistinguishable from Spotify's miniplayer (same level + subrole + missing
+    // fullscreen button + disabled close/min/zoom). Apple's system PiP comes from
+    // PIPAgent — we trust the bundle id alone there.
+    func isPipHeuristic(_ id: KnownBundleId?, _ windowLevel: MacOsWindowLevel?) -> Bool {
+        guard windowLevel == .alwaysOnTopWindow,
+              get(Ax.subroleAttr) == kAXStandardWindowSubrole else { return false }
+        if id == .pipAgent { return true }
+        let noFullscreenButton = get(Ax.fullscreenButtonAttr) == nil
+        let minimizeDisabled = get(Ax.minimizeButtonAttr)?.get(Ax.enabledAttr) != true
+        // chromium family (Chrome / Brave / Edge): PiP has no fullscreen button
+        if id?.isChromium == true && noFullscreenButton { return true }
+        // firefox family (Firefox / Zen): minimize button disabled
+        if id?.isFirefox == true && minimizeDisabled { return true }
+        // Fallback for unknown apps (Gather, other Electron-based apps with native macOS PiP):
+        // title hint corroborated by the structural signal. Spotify's miniplayer shares the
+        // "no fullscreen button" fingerprint but doesn't carry a PiP title.
+        let title = get(Ax.titleAttr) ?? ""
+        if title.range(of: "picture-in-picture", options: .caseInsensitive) != nil
+            && (noFullscreenButton || minimizeDisabled) { return true }
+        return false
+    }
+
     // 'isDialogHeuristic' function name is referenced in the guide
     func isDialogHeuristic(
         _ id: KnownBundleId?,

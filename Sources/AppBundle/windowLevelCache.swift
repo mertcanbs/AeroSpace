@@ -4,6 +4,13 @@ import Foundation
 @MainActor
 private var cache: [UInt32: MacOsWindowLevel] = [:]
 
+// Cleared at the top of each refresh tick. Tick-scoped cache: amortizes the
+// CGWindowListCopyWindowInfo scan across one tick, but prevents stale
+// classification (e.g. PiP windows that transition normalWindow -> alwaysOnTopWindow
+// after first registration).
+@MainActor
+func resetWindowLevelCache() { cache = [:] }
+
 @MainActor
 func getWindowLevel(for windowId: UInt32) -> MacOsWindowLevel? {
     if let existing = cache[windowId] { return existing }

@@ -57,6 +57,8 @@
   "Aero.AxIgnored" : "AXChildrenInNavigationOrder, AXChildren, AXRoleDescription",
   "Aero.axWindowId" : 14403,
   "Aero.AxUiElementWindowType_isDialogHeuristic" : true,
+
+  "Aero.AxUiElementWindowType_isPipHeuristic" : false,
   "Aero.AxUiElementWindowType" : "popup",
   "Aero.on-window-detected" : [
     {

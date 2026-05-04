@@ -181,6 +181,12 @@ final class MacApp: AbstractApp {
         } == true
     }
 
+    func isPipHeuristic(_ windowId: UInt32, _ windowLevel: MacOsWindowLevel?) async throws -> Bool {
+        try await withWindow(windowId) { [appId] window, job in
+            window.isPipHeuristic(appId, windowLevel)
+        } == true
+    }
+
     func setNativeFullscreen(_ windowId: UInt32, _ value: Bool) {
         setFrameJobs.removeValue(forKey: windowId)?.cancel()
         setFrameJobs[windowId] = withWindowAsync(windowId) { window, job in

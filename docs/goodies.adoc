@@ -207,6 +207,19 @@ end tell'
 '''
 ----
 
+[#manage-pip]
+== Tile picture-in-picture windows (legacy behavior)
+
+By default, AeroSpace leaves picture-in-picture windows alone — it tracks them (they show up in `aerospace list-windows --all`) but never moves or resizes them. macOS floats PiP windows above all Spaces natively, so leaving them in place keeps them visible across workspace switches. Detection covers PiP variants from Chrome/Brave/Edge, Firefox/Zen, Apple's PIPAgent, and Electron-based apps that use the system PiP API (e.g. Gather).
+
+If you'd rather have AeroSpace tile/move PiPs like any other window, set:
+
+.~/.aerospace.toml
+[source,toml]
+----
+manage-pip = true
+----
+
 [#disable-hide-app]
 == Disable annoying and useless "hide application" shortcut
 

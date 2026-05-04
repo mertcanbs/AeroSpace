@@ -60,6 +60,15 @@ final class MacWindow: Window {
         try await macApp.isDialogHeuristic(windowId, windowLevel)
     }
 
+    func isPipHeuristic(_ windowLevel: MacOsWindowLevel?) async throws -> Bool {
+        try await macApp.isPipHeuristic(windowId, windowLevel)
+    }
+
+    @MainActor func isIgnoredPip() async throws -> Bool {
+        guard !config.managePip else { return false }
+        return try await isPipHeuristic(getWindowLevel(for: windowId))
+    }
+
     func dumpAxInfo() async throws -> [String: Json] {
         try await macApp.dumpWindowAxInfo(windowId: windowId)
     }
@@ -119,6 +128,7 @@ final class MacWindow: Window {
     // todo it's part of the window layout and should be moved to layoutRecursive.swift
     @MainActor
     func hideInCorner(_ corner: OptimalHideCorner) async throws {
+        if try await isIgnoredPip() { return }
         guard let nodeMonitor else { return }
         // Don't accidentally override prevUnhiddenEmulationPosition in case of subsequent `hideInCorner` calls
         if !isHiddenInCorner {
@@ -253,6 +263,7 @@ func tryOnWindowDetected(_ window: Window) async throws {
 
 @MainActor
 private func onWindowDetected(_ window: Window) async throws {
+    if try await (window as? MacWindow)?.isIgnoredPip() == true { return }
     broadcastEvent(.windowDetected(
         windowId: window.windowId,
         workspace: window.nodeWorkspace?.name,
